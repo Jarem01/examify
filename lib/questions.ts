@@ -235,6 +235,14 @@ export function buildMatching(
   };
 }
 
+/** Show a term's diagram only when the question asks from the term side. */
+export function questionImage(question: Question, term: Term | null): string | null {
+  if (!term?.termImage) return null;
+  if (question.type === 'mcq' && question.promptSide === 'term') return term.termImage;
+  if (question.type === 'tf' && question.statement.startsWith(term.term)) return term.termImage;
+  return null;
+}
+
 export function randomDirection(): 'term' | 'definition' {
   return Math.random() < 0.72 ? 'term' : 'definition';
 }

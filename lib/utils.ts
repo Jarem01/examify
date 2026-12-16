@@ -1,3 +1,12 @@
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/** Resolve a local public asset, including when the app is served from a subpath. */
+export function assetUrl(src: string): string {
+  if (!src) return '';
+  if (/^(https?:)?\/\//.test(src) || src.startsWith('data:')) return src;
+  return `${BASE_PATH}${src.startsWith('/') ? src : `/${src}`}`;
+}
+
 export function uid(prefix = 'id'): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
 }

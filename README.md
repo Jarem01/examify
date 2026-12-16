@@ -1,6 +1,6 @@
 # Examify
 
-A Quizlet-style study platform for the "Exam 11/5–11/13" set (210 terms), with seven study modes, a graded practice test, and a PDF/prose importer.
+A Quizlet-style study platform with two built-in sets — "Exam 11/5–11/13" (210 terms) and "SFL 376 Final" — seven study modes, a graded practice test, and a PDF/prose importer.
 
 **Live app: <https://jarem01.github.io/examify/>** — no install, works on a phone or laptop. Everything runs in the browser and your progress is saved on that device.
 
@@ -32,7 +32,7 @@ Because the site is served from a subpath on Pages, a project page must keep tha
 
 ## Where your data lives
 
-Sets and progress are stored in your browser's **localStorage** under `examify.db.v1`. On first visit the store is seeded from `lib/seed-data.ts`, so the 210-term set is always there to start from.
+Sets and progress are stored in your browser's **localStorage** under `examify.db.v1`. On first visit the store is seeded from `lib/seed-data.ts` and `lib/sfl-data.ts`. Existing browsers add the SFL 376 Final set once and refresh it on updates without losing progress on unchanged cards.
 
 Consequences worth knowing:
 

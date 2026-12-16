@@ -6,6 +6,8 @@
 export interface SeedCard {
   term: string;
   definition: string;
+  termImage?: string | null;
+  defImage?: string | null;
 }
 
 export const SEED_TITLE = 'Exam 11/5–11/13';

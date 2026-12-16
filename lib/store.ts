@@ -1,4 +1,10 @@
 import { SEED_CARDS, SEED_DESCRIPTION, SEED_TITLE } from './seed-data';
+import {
+  SFL_DESCRIPTION,
+  SFL_SECTIONS,
+  SFL_SET_ID,
+  SFL_TITLE,
+} from './sfl-data';
 import type {
   ProgressState,
   SetProgress,
@@ -13,27 +19,29 @@ import { uid } from './utils';
 interface Database {
   sets: StudySet[];
   progress: ProgressState;
+  /** Tracks built-in sets that have already been offered to this browser. */
+  seedVersion?: number;
 }
 
 /**
  * The app is exported as static files, so there is no server to hold state.
  * Everything lives in the browser's localStorage; a fresh browser falls back
- * to the seed set built from `lib/seed-data.ts`.
+ * to the seed sets built from `lib/seed-data.ts` and `lib/sfl-data.ts`.
  */
 const STORAGE_KEY = 'examify.db.v1';
+const SEED_VERSION = 3;
 
 export const SEED_SET_ID = 'exam-11-5-11-13';
 
-function buildSeedDatabase(): Database {
-  const now = new Date().toISOString();
+function buildExamSeedSet(now: string): StudySet {
   const terms: Term[] = SEED_CARDS.map((card, index) => ({
     id: `t${index + 1}`,
     term: card.term,
     definition: card.definition,
-    termImage: null,
-    defImage: null,
+    termImage: card.termImage ?? null,
+    defImage: card.defImage ?? null,
   }));
-  const set: StudySet = {
+  return {
     id: SEED_SET_ID,
     title: SEED_TITLE,
     description: SEED_DESCRIPTION,
@@ -42,7 +50,48 @@ function buildSeedDatabase(): Database {
     updatedAt: now,
     terms,
   };
-  return { sets: [set], progress: { sets: {}, totalAnswered: 0, totalCorrect: 0 } };
+}
+
+function buildSflSeedSet(now: string): StudySet {
+  const terms: Term[] = [];
+  let termNumber = 1;
+  const sections: SetSection[] = SFL_SECTIONS.map((section) => {
+    const termIds = section.cards.map((card) => {
+      const id = `sfl-t${termNumber++}`;
+      terms.push({
+        id,
+        term: card.term,
+        definition: card.definition,
+        termImage: card.termImage ?? null,
+        defImage: card.defImage ?? null,
+      });
+      return id;
+    });
+    return {
+      id: section.id,
+      name: section.name,
+      termIds,
+    };
+  });
+  return {
+    id: SFL_SET_ID,
+    title: SFL_TITLE,
+    description: SFL_DESCRIPTION,
+    subject: 'Human Sexuality',
+    createdAt: now,
+    updatedAt: now,
+    terms,
+    sections,
+  };
+}
+
+function buildSeedDatabase(): Database {
+  const now = new Date().toISOString();
+  return {
+    sets: [buildSflSeedSet(now), buildExamSeedSet(now)],
+    progress: { sets: {}, totalAnswered: 0, totalCorrect: 0 },
+    seedVersion: SEED_VERSION,
+  };
 }
 
 let cache: Database | null = null;
@@ -68,6 +117,33 @@ function load(): Database {
       if (raw) {
         const parsed = JSON.parse(raw) as Database;
         if (parsed && Array.isArray(parsed.sets) && parsed.progress) {
+          /* Add or refresh the SFL final set without discarding other sets. */
+          if (parsed.seedVersion !== SEED_VERSION) {
+            const refreshed = buildSflSeedSet(new Date().toISOString());
+            const existing = parsed.sets.find((set) => set.id === SFL_SET_ID);
+            if (existing) {
+              /* Keep progress for cards whose wording did not change. */
+              const oldText = new Map(existing.terms.map((term) => [term.id, term.term]));
+              const newId = new Map(refreshed.terms.map((term) => [term.term, term.id]));
+              const progress = parsed.progress.sets[SFL_SET_ID];
+              if (progress) {
+                const remapped: Record<string, TermProgress> = {};
+                for (const [id, value] of Object.entries(progress.terms)) {
+                  const text = oldText.get(id);
+                  const nextId = text ? newId.get(text) : undefined;
+                  if (nextId) remapped[nextId] = value;
+                }
+                progress.terms = remapped;
+              }
+              parsed.sets = parsed.sets.map((set) => (set.id === SFL_SET_ID ? refreshed : set));
+            } else {
+              parsed.sets.unshift(refreshed);
+            }
+            parsed.seedVersion = SEED_VERSION;
+            cache = parsed;
+            persist(parsed);
+            return cache;
+          }
           cache = parsed;
           return cache;
         }
@@ -107,7 +183,7 @@ function toSummary(set: StudySet, progress: SetProgress | undefined): SetSummary
 export async function listSets(): Promise<SetSummary[]> {
   const db = load();
   return [...db.sets]
-    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
+    .sort((a, b) => (a.updatedAt === b.updatedAt ? 0 : a.updatedAt < b.updatedAt ? 1 : -1))
     .map((set) => toSummary(set, db.progress.sets[set.id]));
 }
 
@@ -155,7 +231,7 @@ export async function updateSet(
     title?: string;
     description?: string;
     subject?: string;
-    terms?: { id?: string; term: string; definition: string }[];
+    terms?: { id?: string; term: string; definition: string; termImage?: string | null; defImage?: string | null }[];
     sections?: SetSection[];
   },
 ): Promise<StudySet | null> {
@@ -172,8 +248,8 @@ export async function updateSet(
         id: item.id ?? uid('t'),
         term: item.term.trim(),
         definition: item.definition.trim(),
-        termImage: null,
-        defImage: null,
+        termImage: item.termImage ?? null,
+        defImage: item.defImage ?? null,
       }));
   }
   if (Array.isArray(patch.sections)) {

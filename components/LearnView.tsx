@@ -10,11 +10,12 @@ import {
   restoreLearnState,
   serializeLearnState,
 } from '@/lib/learn';
-import { buildLearnQuestion } from '@/lib/questions';
+import { buildLearnQuestion, questionImage } from '@/lib/questions';
 import type { Question, SetProgress, Settings, StudySet, Term } from '@/lib/types';
 import { speak } from '@/lib/utils';
 import { playFeedback } from '@/lib/sfx';
 import { clearSession, readSession, writeSession } from '@/lib/session';
+import CardImage from './CardImage';
 import ModeHeader from './ModeHeader';
 import ResumeBanner from './ResumeBanner';
 import { CheckIcon, FlameIcon, LearnIcon, TrophyIcon, VolumeIcon } from './icons';
@@ -204,6 +205,7 @@ export default function LearnView({
   }, []);
 
   const total = set.terms.length;
+  const media = question ? questionImage(question, term) : null;
   const masteredTotal = Math.min(total, masteredBefore.size + state.learned.length);
   const pct = total > 0 ? Math.round((masteredTotal / total) * 100) : 0;
   const toggleSelect = (index: number) => {
@@ -377,6 +379,7 @@ export default function LearnView({
               <p className={`question-prompt${question.promptSide === 'definition' ? ' definition' : ''}`}>
                 {question.prompt}
               </p>
+              <CardImage src={media} alt={`Diagram for: ${term?.term ?? question.prompt}`} className="question-media" />
               <div className="question-hint">Choose an answer</div>
               <div className="option-grid" role="group" aria-label="Answer choices">
                 {question.options.map((option, index) => {
@@ -411,6 +414,7 @@ export default function LearnView({
           {question.type === 'tf' ? (
             <>
               <p className="question-prompt definition">{question.statement}</p>
+              <CardImage src={media} alt={`Diagram for: ${term?.term ?? ''}`} className="question-media" />
               <div className="question-hint">Is this pairing correct?</div>
               <div className="option-grid" role="group" aria-label="True or false">
                 {[true, false].map((value, optionIndex) => {

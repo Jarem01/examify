@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTest } from '@/lib/questions';
+import { buildTest, questionImage } from '@/lib/questions';
 import type { MatchingQuestion, Question, QuestionDirection, StudySet } from '@/lib/types';
 import { shuffle, speak } from '@/lib/utils';
 import { playFeedback } from '@/lib/sfx';
 import { clearSession, readSession, writeSession } from '@/lib/session';
+import CardImage from './CardImage';
 import ModeHeader from './ModeHeader';
 import ResumeBanner from './ResumeBanner';
 import { TestIcon, VolumeIcon } from './icons';
@@ -247,6 +248,11 @@ export default function TestView({ set, sound, direction, sessionKey, onExit }: 
                           ? `Match ${question.pairs.length} pairs`
                           : 'Select all that apply'}
                   </div>
+                  <CardImage
+                    src={questionImage(question, set.terms.find((term) => term.id === question.termId) ?? null)}
+                    alt="Diagram for this question"
+                    className="review-media"
+                  />
                   <div className="small muted">Your answer: {answerSummary(question, answers[question.id] ?? null)}</div>
                   {!correct ? (
                     <div className="small" style={{ color: '#9bf3c8', marginTop: 4 }}>
@@ -292,7 +298,9 @@ export default function TestView({ set, sound, direction, sessionKey, onExit }: 
           <span className="small muted">answered</span>
         </div>
 
-        {questions.map((question, index) => (
+        {questions.map((question, index) => {
+          const media = questionImage(question, set.terms.find((term) => term.id === question.termId) ?? null);
+          return (
           <section className="test-card" key={question.id} id={`q-${index + 1}`}>
             <div className="test-card-head">
               <span>
@@ -306,6 +314,7 @@ export default function TestView({ set, sound, direction, sessionKey, onExit }: 
             {question.type === 'mcq' ? (
               <>
                 <p className="test-stem">{question.prompt}</p>
+                <CardImage src={media} alt={`Diagram for: ${question.prompt}`} className="question-media" />
                 <div className="row" style={{ gap: 6, marginBottom: 12 }}>
                   <button
                     type="button"
@@ -341,6 +350,7 @@ export default function TestView({ set, sound, direction, sessionKey, onExit }: 
             {question.type === 'tf' ? (
               <>
                 <p className="test-stem">{question.statement}</p>
+                <CardImage src={media} alt={`Diagram for: ${question.statement}`} className="question-media" />
                 <div className="option-grid">
                   {[true, false].map((value) => (
                     <button
@@ -370,7 +380,8 @@ export default function TestView({ set, sound, direction, sessionKey, onExit }: 
               />
             ) : null}
           </section>
-        ))}
+          );
+        })}
 
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
           <button type="button" className="btn btn-primary" onClick={submit}>

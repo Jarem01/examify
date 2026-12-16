@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { SetProgress, SetSection, StudyMode, StudySet } from '@/lib/types';
 import { pluralize } from '@/lib/utils';
 import { downloadSet, printSet } from '@/lib/setIO';
+import CardImage from './CardImage';
 import SetMenu from './SetMenu';
 import {
   ArrowLeftIcon,
@@ -244,7 +245,10 @@ export default function SetView({
           return (
             <div key={term.id} className={`term-row${learned ? ' learned' : ''}`}>
               <span className="term-index">{index + 1}</span>
-              <div className="t">{term.term}</div>
+              <div className="t">
+                {term.term}
+                <CardImage src={term.termImage} alt={`Diagram for: ${term.term}`} className="term-media" />
+              </div>
               <div className="d">{term.definition}</div>
             </div>
           );

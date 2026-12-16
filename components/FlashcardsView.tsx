@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Settings, StudySet, Term } from '@/lib/types';
 import { speak, shuffle } from '@/lib/utils';
 import { readSession, writeSession } from '@/lib/session';
+import CardImage from './CardImage';
 import ModeHeader from './ModeHeader';
 import {
   CardsIcon,
@@ -159,7 +160,7 @@ export default function FlashcardsView({ set, settings, sessionKey, onExit }: Fl
 
         <div className="flash-stage">
           <div
-            className={`flashcard${flipped ? ' flipped' : ''}`}
+            className={`flashcard${flipped ? ' flipped' : ''}${card.termImage || card.defImage ? ' has-image' : ''}`}
             role="button"
             tabIndex={0}
             aria-label={flipped ? `Definition: ${card.definition}. Click to show the term.` : `Term: ${card.term}. Click to reveal the definition.`}
@@ -174,6 +175,7 @@ export default function FlashcardsView({ set, settings, sessionKey, onExit }: Fl
             <div className="flash-face">
               <span className="flash-label">Term</span>
               <div className="flash-text">{card.term}</div>
+              <CardImage src={card.termImage} alt={`Diagram for: ${card.term}`} className="flash-media" />
               <button
                 type="button"
                 className="icon-btn"
@@ -191,6 +193,7 @@ export default function FlashcardsView({ set, settings, sessionKey, onExit }: Fl
             <div className="flash-face back">
               <span className="flash-label">Definition</span>
               <div className="flash-text">{card.definition}</div>
+              <CardImage src={card.defImage} alt={`Diagram for: ${card.term}`} className="flash-media" />
               <button
                 type="button"
                 className="icon-btn"

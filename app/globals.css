@@ -1194,6 +1194,56 @@ a {
   white-space: pre-line;
 }
 
+.flashcard.has-image {
+  min-height: 500px;
+}
+
+.card-image {
+  display: block;
+  margin-top: 14px;
+}
+
+.card-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: #fff;
+  padding: 4px;
+}
+
+.flash-media img {
+  max-height: 220px;
+}
+
+.question-media img {
+  max-height: 280px;
+  margin: 0 0 18px;
+}
+
+.term-media img {
+  max-height: 110px;
+  margin: 8px 0 0;
+}
+
+.review-media img {
+  max-height: 160px;
+  margin: 6px 0 8px;
+}
+
+@media (max-width: 720px) {
+  .flashcard.has-image {
+    min-height: 540px;
+  }
+
+  .flash-media img {
+    max-height: 180px;
+  }
+}
+
 .flash-face.back .flash-text {
   font-family: var(--font-body);
   font-size: clamp(17px, 1.9vw, 21px);
